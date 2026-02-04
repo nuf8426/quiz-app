@@ -1,14 +1,15 @@
+import React from "react";
 import AnswerButton from "./AnswerButton";
 
-export default function AnswerOptions({ options, selected, onSelect }) {
+export default function AnswerOptions({ options, selectedAnswer, onSelectAnswer }) {
   return (
-    <div className="grid grid-cols-1 gap-3 mb-4">
-      {options.map((option) => (
+    <div className="space-y-3">
+      {options.map((option, index) => (
         <AnswerButton
-          key={option}
-          option={option}
-          selected={selected === option}
-          onClick={() => onSelect(option)}
+          key={index}
+          text={option}
+          isSelected={selectedAnswer === option}
+          onClick={() => onSelectAnswer(option)}
         />
       ))}
     </div>

@@ -1,0 +1,95 @@
+/* Global resets */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+/* Body styling */
+body {
+  background: #f4f6f8;
+  color: #333;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* App container */
+.app-container {
+  width: 90%;
+  max-width: 600px;
+  background: #fff;
+  padding: 2rem;
+  border-radius: 15px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+}
+
+/* Button styling */
+button {
+  cursor: pointer;
+  padding: 0.8rem 1.2rem;
+  border: none;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* Quiz card */
+.quiz-card {
+  background: #f9fafc;
+  padding: 1.5rem;
+  margin-bottom: 1rem;
+  border-radius: 12px;
+  border: 1px solid #e1e3e6;
+}
+
+.quiz-card h2 {
+  margin-bottom: 1rem;
+  font-size: 1.3rem;
+}
+
+.answer-btn {
+  display: block;
+  width: 100%;
+  margin: 0.5rem 0;
+  background: #e0e0e0;
+}
+
+.answer-btn.correct {
+  background: #4caf50;
+  color: white;
+}
+
+.answer-btn.incorrect {
+  background: #f44336;
+  color: white;
+}
+
+.progress-bar {
+  height: 10px;
+  background: #e0e0e0;
+  border-radius: 5px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.progress {
+  height: 100%;
+  background: #4caf50;
+  transition: width 0.3s ease;
+}
+
+.score-summary {
+  text-align: center;
+}
+
+.score-summary h2 {
+  margin-bottom: 1rem;
+}

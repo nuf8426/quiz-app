@@ -1,69 +1,78 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import QuizStart from "./components/QuizStart/QuizStart";
 import QuestionCard from "./components/QuestionCard/QuestionCard";
+import ScoreSummary from "./components/ScoreSummary/ScoreSummary";
+import useFetchQuestions from "./hooks/useFetchQuestions";
 
 export default function App() {
-  const [quizStarted, setQuizStarted] = useState(false);
-  const [quizFinished, setQuizFinished] = useState(false);
-  const [questions, setQuestions] = useState([]);
-  const [userAnswers, setUserAnswers] = useState([]);
+  const [quizSettings, setQuizSettings] = useState(null);
+  const [answers, setAnswers] = useState([]);
+  const [scoreHistory, setScoreHistory] = useState(() => {
+    const saved = localStorage.getItem("scoreHistory");
+    return saved ? JSON.parse(saved) : [];
+  });
 
-  const startQuiz = async ({ category, difficulty, numQuestions }) => {
-    const res = await fetch(
-      `https://opentdb.com/api.php?amount=${numQuestions}&category=${category}&difficulty=${difficulty}&type=multiple`
-    );
-    const data = await res.json();
-    const formatted = data.results.map((q) => ({
-      question: q.question,
-      correct_answer: q.correct_answer,
-      incorrect_answers: q.incorrect_answers,
-    }));
-    setQuestions(formatted);
-    setQuizStarted(true);
-    setQuizFinished(false);
-    setUserAnswers([]);
-  };
-
-  const finishQuiz = (answers) => {
-    setUserAnswers(answers);
-    setQuizFinished(true);
-    setQuizStarted(false);
-  };
-
-  const restartQuiz = () => {
-    setQuizStarted(false);
-    setQuizFinished(false);
-    setQuestions([]);
-    setUserAnswers([]);
-  };
-
-  const score = questions.reduce((acc, q, idx) => {
-    if (userAnswers[idx] === q.correct_answer) return acc + 1;
-    return acc;
-  }, 0);
-
-  return (
-    <div className="min-h-screen bg-gray-100 flex items-center justify-center p-6">
-      <div className="w-full max-w-2xl">
-        {!quizStarted && !quizFinished && <QuizStart onStart={startQuiz} />}
-
-        {quizStarted && !quizFinished && (
-          <QuestionCard questions={questions} onFinish={finishQuiz} />
-        )}
-
-        {quizFinished && (
-          <div className="text-center p-6 bg-white rounded-xl shadow-lg">
-            <h2 className="text-2xl font-bold mb-4">Quiz Finished!</h2>
-            <p className="mb-4">You scored {score} / {questions.length}</p>
-            <button
-              onClick={restartQuiz}
-              className="px-6 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-            >
-              Restart Quiz
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
+  const { questions, loading, error } = useFetchQuestions(
+    quizSettings?.numQuestions,
+    quizSettings?.category,
+    quizSettings?.difficulty
   );
+
+  const handleStart = (numQuestions, category, difficulty) => {
+    setQuizSettings({ numQuestions, category, difficulty });
+  };
+
+  const handleFinish = (userAnswers) => {
+    // userAnswers is an array of selected answers (strings or null)
+    // Build a summary array with correctness and details for ScoreSummary
+    const summary = questions.map((q, idx) => {
+      const selected = userAnswers[idx];
+      const isCorrect = selected === q.correct_answer;
+      return {
+        question: q.question,
+        correct: q.correct_answer,
+        selected,
+        isCorrect,
+        number: idx + 1,
+      };
+    });
+    setAnswers(summary);
+
+    // Save score to history
+    const score = summary.filter((a) => a.isCorrect).length;
+    const newEntry = {
+      date: new Date().toLocaleString(),
+      score,
+      total: questions.length,
+      category: quizSettings?.category,
+      difficulty: quizSettings?.difficulty,
+    };
+    const updatedHistory = [newEntry, ...scoreHistory].slice(0, 10); // keep last 10
+    setScoreHistory(updatedHistory);
+    localStorage.setItem("scoreHistory", JSON.stringify(updatedHistory));
+  };
+
+  const handleRetake = () => {
+    setQuizSettings(null);
+    setAnswers([]);
+  };
+
+  if (!quizSettings)
+    return <QuizStart onStart={handleStart} scoreHistory={scoreHistory} />;
+  if (loading)
+    return <div className="text-center mt-10">Loading questions...</div>;
+  if (error)
+    return <div className="text-center mt-10 text-red-600">{error}</div>;
+
+  if (answers.length === questions.length && questions.length > 0)
+    return (
+      <ScoreSummary
+        answers={answers}
+        totalQuestions={questions.length}
+        score={answers.filter((a) => a.isCorrect).length}
+        retakeQuiz={handleRetake}
+      />
+    );
+
+  return <QuestionCard questions={questions} onFinish={handleFinish} />;
 }
